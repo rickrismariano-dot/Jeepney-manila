@@ -108,7 +108,7 @@
       </div>
       <div class="status" id="tripStatus"></div>
       <ul class="list" id="tripList"></ul>
-      <div class="note">This finds routes that pass near both places. It does not yet check direction or transfers.</div>
+      <div class="note">This finds routes that pass near both places and run from A to B. It does not yet check transfers.</div>
     </section>
 
     <!-- ADD ROUTE TAB -->
@@ -232,12 +232,15 @@ let mode = null;           // 'pickA' | 'pickB' | 'build' | null
 /* ===================== GEOMETRY ===================== */
 function routePath(r) { return r.path || r.waypoints || []; }
 
-function distToPathM(p, path) {
-  if (!path.length) return Infinity;
+/* Closest point on a path to p. Returns { d, along }:
+   d = distance in metres, along = metres travelled along the path (in drawn
+   order) to reach that closest point. "along" is what direction checking uses. */
+function nearestOnPath(p, path) {
+  if (!path.length) return { d: Infinity, along: 0 };
   const kx = Math.cos(p[0] * Math.PI / 180) * 111320, ky = 110574;
   const px = p[1] * kx, py = p[0] * ky;
-  if (path.length === 1) return Math.hypot(px - path[0][1] * kx, py - path[0][0] * ky);
-  let best = Infinity;
+  if (path.length === 1) return { d: Math.hypot(px - path[0][1] * kx, py - path[0][0] * ky), along: 0 };
+  let best = Infinity, bestAlong = 0, run = 0;
   for (let i = 0; i < path.length - 1; i++) {
     const ax = path[i][1] * kx, ay = path[i][0] * ky;
     const bx = path[i + 1][1] * kx, by = path[i + 1][0] * ky;
@@ -246,10 +249,14 @@ function distToPathM(p, path) {
     let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
     t = Math.max(0, Math.min(1, t));
     const d = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-    if (d < best) best = d;
+    const segLen = Math.sqrt(len2);
+    if (d < best) { best = d; bestAlong = run + t * segLen; }
+    run += segLen;
   }
-  return best;
+  return { d: best, along: bestAlong };
 }
+
+function distToPathM(p, path) { return nearestOnPath(p, path).d; }
 
 /* ===================== ROAD SNAPPING (OSRM demo, free) ===================== */
 async function snapToRoads(points) {
@@ -424,11 +431,15 @@ function renderTrip() {
   const list = $('tripList'), st = $('tripStatus');
   if (!trip.A || !trip.B) { list.innerHTML = ''; return; }
   const radius = parseInt($('radius').value, 10) || RADIUS_DEFAULT;
-  const hits = ROUTES.map(r => {
-    const p = routePath(r);
-    return { r, dA: distToPathM(trip.A.ll, p), dB: distToPathM(trip.B.ll, p) };
-  }).filter(h => h.dA <= radius && h.dB <= radius).sort((x, y) => (x.dA + x.dB) - (y.dA + y.dB));
-  st.textContent = hits.length ? hits.length + ' route(s) pass near both places.' :
+  const near = ROUTES.map(r => {
+    const p = routePath(r), a = nearestOnPath(trip.A.ll, p), b = nearestOnPath(trip.B.ll, p);
+    return { r, dA: a.d, dB: b.d, forward: a.along < b.along };
+  }).filter(h => h.dA <= radius && h.dB <= radius);
+  // A route only counts if you board at A before you reach B, in the route's direction.
+  const hits = near.filter(h => h.forward).sort((x, y) => (x.dA + x.dB) - (y.dA + y.dB));
+  const wrongWay = near.length - hits.length;
+  st.textContent = hits.length ? hits.length + ' route(s) take you from A to B.' + (wrongWay ? ' ' + wrongWay + ' more pass near both but run the other way.' : '') :
+    wrongWay ? wrongWay + ' route(s) pass near both places but run from B to A. Try swapping the two places, or add the missing route.' :
     'No route in our data passes near both places. Try a larger distance, or add the missing route.';
   list.innerHTML = hits.map(h => routeCard(h.r, 'About ' + Math.round(h.dA) + ' m walk from A, ' + Math.round(h.dB) + ' m from B')).join('');
 }
