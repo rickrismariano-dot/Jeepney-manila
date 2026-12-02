@@ -241,7 +241,7 @@ const map = L.map('map').setView([14.580, 120.995], 14);
    the Esri scripts fail to load) it falls back to OpenStreetMap tiles so the site always works.
    The key is visible to anyone who views the page, so it must be restricted on Esri's side to
    this site's address (https://rickrismariano-dot.github.io) and to the basemap service only. */
-const ARCGIS_API_KEY = '';              // paste your restricted ArcGIS API key between the quotes
+const ARCGIS_API_KEY = 'AAPTaFofFAf8T2HgiNadoug-6TA..MRzUQ3gp1-_MMRfFA5W8l9d3y4BjBjWvipmKd9nxDzoESzrL_nNXxaNRwW_5te-kSrYU7SG13-Y3EDNO4SLC77Nz9U31Fsr7-JG7_1JcCsH2HEcxckYgXu9gTvfv_Xt133vp6Vs82AiqrozapznQGsubsl62QUaDofrcsmei5ffI2cNC37q93wnrP7fqg1lpbr0--Kj1kEbdtj1cx1h_XGxt_ARPmw9ny6-6XdsuXVfn-D9EEsFPdnOgKhiE7qo.AT1_kyj2fsVg';              // paste your restricted ArcGIS API key between the quotes
 const ARCGIS_BASEMAP = 'arcgis/streets'; // other styles: 'arcgis/navigation', 'arcgis/community', 'arcgis/light-gray'
 function addBasemap() {
   if (ARCGIS_API_KEY && window.L && L.esri && L.esri.Vector) {
