@@ -7,7 +7,7 @@ A free, public, browser-based map of jeepney routes in Manila. Look up a route, 
 ## What it does
 
 - **Routes tab:** browse and search routes by name, street or landmark. Select one to see it on the map with its fare, operator and source.
-- **Trip tab:** enter or pick a start (A) and a destination (B). It lists routes that pass within walking distance of both and run from A to B. A route that only runs from B to A is not listed. It does not do transfers yet.
+- **Trip tab:** enter or pick a start (A) and a destination (B). It lists routes that pass within walking distance of both and run from A to B. A route that only runs from B to A is not listed. If no single route works, it looks for trips with one transfer: ride one route, change within about 150 m of walking, and ride a second route, with each leg running in its route's direction. The change point is marked **T** on the map. It does not do two or more transfers.
 - **Add route tab:** drop points on the map, snap them to the roads, and copy the result so it can be added to the site.
 
 Every route is its own direction, so a two-way route appears twice.
