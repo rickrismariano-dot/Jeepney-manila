@@ -54,6 +54,7 @@
   #detail { margin-top: 10px; }
   .pin { background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
   .pin.b { background: #1d4ed8; }
+  .pin.t { background: #15803d; }
   .pin.w { background: #444; width: 12px; height: 12px; font-size: 0; }
   footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
   @media (max-width: 760px) {
@@ -122,7 +123,7 @@
       </div>
       <div class="status" id="tripStatus"></div>
       <ul class="list" id="tripList"></ul>
-      <div class="note">This finds routes that pass near both places and run from A to B. It does not yet check transfers.</div>
+      <div class="note">This finds routes that pass near both places and run from A to B. If there is none, it looks for trips with one transfer. It does not do two or more transfers.</div>
     </section>
 
     <!-- ADD ROUTE TAB -->
@@ -241,6 +242,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const lines = {};          // route id -> L.polyline
 const endMarkers = L.layerGroup().addTo(map);
 let selectedId = null;
+let selectedAlso = null;   // second route highlighted when a transfer is selected
 let mode = null;           // 'pickA' | 'pickB' | 'build' | null
 
 /* ===================== GEOMETRY ===================== */
@@ -321,7 +323,7 @@ function drawAll() {
 
 function styleLines() {
   ROUTES.forEach(r => {
-    const on = r.id === selectedId;
+    const on = r.id === selectedId || r.id === selectedAlso;
     lines[r.id].setStyle({ weight: on ? 7 : 4, opacity: selectedId ? (on ? 1 : 0.25) : 0.55 });
     if (on) lines[r.id].bringToFront();
   });
@@ -365,13 +367,20 @@ function reportUrl(r) {
   return 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
 }
 
-function selectRoute(id) {
+/* also / changeAt are set when a transfer is selected: the second route to highlight
+   and the [lat, lng] where the rider changes from the first route to the second. */
+function selectRoute(id, also, changeAt) {
   selectedId = id;
+  selectedAlso = also || null;
   const r = ROUTES.find(x => x.id === id);
   styleLines();
   endMarkers.clearLayers();
   const p = routePath(r);
-  if (p.length) {
+  if (selectedAlso) {
+    const b = lines[id].getBounds().extend(lines[selectedAlso].getBounds());
+    if (changeAt) L.marker(changeAt, { icon: L.divIcon({ className: '', html: '<div class="pin t">T</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(endMarkers).bindTooltip('Change here');
+    map.fitBounds(b, { padding: [40, 40] });
+  } else if (p.length) {
     L.marker(p[0], { icon: L.divIcon({ className: '', html: '<div class="pin">A</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(endMarkers).bindTooltip(r.from);
     L.marker(p[p.length - 1], { icon: L.divIcon({ className: '', html: '<div class="pin b">B</div>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(endMarkers).bindTooltip(r.to);
     map.fitBounds(lines[id].getBounds(), { padding: [40, 40] });
@@ -389,7 +398,9 @@ function selectRoute(id) {
 
 document.addEventListener('click', (e) => {
   const li = e.target.closest('.item');
-  if (li) selectRoute(li.dataset.id);
+  if (!li) return;
+  const t = li.dataset.t ? li.dataset.t.split(',').map(Number) : null;
+  selectRoute(li.dataset.id, li.dataset.also, t);
 });
 $('q').addEventListener('input', renderList);
 
@@ -461,6 +472,52 @@ async function findTrip() {
   }
 }
 
+/* ===================== TRANSFERS ===================== */
+const TRANSFER_M = 150;       // most you will walk between two routes to change
+const MIN_LEG_M = 100;        // a leg shorter than this is not worth a transfer
+const lineOf = (r) => r.line || r.name.split(':')[0];   // "3144" for both directions of 3144
+
+/* One-transfer trips: ride route X from near A, get off where route Y passes within
+   transferM, then ride Y to near B. Both legs must run in their route's direction. */
+function findTransfers(A, B, radius, transferM = TRANSFER_M) {
+  const info = ROUTES.map(r => {
+    const p = routePath(r);
+    return { r, p, a: nearestOnPath(A, p), b: nearestOnPath(B, p) };
+  });
+  const kx = Math.cos(A[0] * Math.PI / 180) * 111320, ky = 110574;
+  const out = [];
+  for (const x of info) {
+    if (x.a.d > radius) continue;
+    for (const y of info) {
+      if (y === x || lineOf(y.r) === lineOf(x.r) || y.b.d > radius) continue;
+      let best = null, along = 0;
+      for (let i = 0; i < x.p.length; i++) {
+        if (i) along += Math.hypot((x.p[i][1] - x.p[i - 1][1]) * kx, (x.p[i][0] - x.p[i - 1][0]) * ky);
+        if (along < x.a.along + MIN_LEG_M) continue;               // must ride X forward from boarding
+        const n = nearestOnPath(x.p[i], y.p);
+        if (n.d > transferM || n.along > y.b.along - MIN_LEG_M) continue;   // Y must still go on to B
+        const rideX = along - x.a.along, rideY = y.b.along - n.along;
+        const score = n.d * 4 + rideX + rideY;                    // short walk first, then short ride
+        if (!best || score < best.score) best = { x: x.r, y: y.r, dA: x.a.d, dB: y.b.d, walkT: n.d, rideX, rideY, at: x.p[i], score };
+      }
+      if (best) out.push(best);
+    }
+  }
+  return out.sort((p, q) => (p.dA + p.walkT + p.dB) - (q.dA + q.walkT + q.dB) || (p.rideX + p.rideY) - (q.rideX + q.rideY));
+}
+
+const km = (m) => (m / 1000).toFixed(1) + ' km';
+
+function transferCard(t) {
+  const tag = '<span class="tag unv">1 transfer</span>';
+  return '<li class="item" data-id="' + esc(t.x.id) + '" data-also="' + esc(t.y.id) + '" data-t="' + t.at.join(',') + '" style="--c:' + esc(t.x.color) + '">' +
+    '<h3>' + esc(lineOf(t.x)) + ' then ' + esc(lineOf(t.y)) + tag + '</h3>' +
+    '<div class="meta">Ride ' + esc(t.x.name) + ' (about ' + km(t.rideX) + ')</div>' +
+    '<div class="meta">Change at T: walk about ' + Math.round(t.walkT) + ' m</div>' +
+    '<div class="meta">Ride ' + esc(t.y.name) + ' (about ' + km(t.rideY) + ')</div>' +
+    '<div class="meta">About ' + Math.round(t.dA) + ' m walk from A, ' + Math.round(t.dB) + ' m from B</div></li>';
+}
+
 function renderTrip() {
   const list = $('tripList'), st = $('tripStatus');
   if (!trip.A || !trip.B) { list.innerHTML = ''; return; }
@@ -472,10 +529,21 @@ function renderTrip() {
   // A route only counts if you board at A before you reach B, in the route's direction.
   const hits = near.filter(h => h.forward).sort((x, y) => (x.dA + x.dB) - (y.dA + y.dB));
   const wrongWay = near.length - hits.length;
-  st.textContent = hits.length ? hits.length + ' route(s) take you from A to B.' + (wrongWay ? ' ' + wrongWay + ' more pass near both but run the other way.' : '') :
-    wrongWay ? wrongWay + ' route(s) pass near both places but run from B to A. Try swapping the two places, or add the missing route.' :
-    'No route in our data passes near both places. Try a larger distance, or add the missing route.';
-  list.innerHTML = hits.map(h => routeCard(h.r, 'About ' + Math.round(h.dA) + ' m walk from A, ' + Math.round(h.dB) + ' m from B')).join('');
+  if (hits.length) {
+    st.textContent = hits.length + ' route(s) take you from A to B.' + (wrongWay ? ' ' + wrongWay + ' more pass near both but run the other way.' : '');
+    list.innerHTML = hits.map(h => routeCard(h.r, 'About ' + Math.round(h.dA) + ' m walk from A, ' + Math.round(h.dB) + ' m from B')).join('');
+    return;
+  }
+  // No direct route: look for trips with one transfer (best 5).
+  const transfers = findTransfers(trip.A.ll, trip.B.ll, radius).slice(0, 5);
+  if (transfers.length) {
+    st.textContent = 'No direct route. ' + transfers.length + ' trip(s) with one transfer. Tap one to see where to change (T).';
+    list.innerHTML = transfers.map(transferCard).join('');
+    return;
+  }
+  st.textContent = wrongWay ? wrongWay + ' route(s) pass near both places but run from B to A. Try swapping the two places, or add the missing route.' :
+    'No route in our data, with or without one transfer, connects these places. Try a larger distance, or add the missing route.';
+  list.innerHTML = '';
 }
 
 $('findBtn').addEventListener('click', findTrip);
