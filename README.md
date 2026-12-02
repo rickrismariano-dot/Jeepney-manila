@@ -1,0 +1,54 @@
+# Jeepney Routes Manila
+
+A free, public, browser-based map of jeepney routes in Manila. Look up a route, plan a trip between two places, or add a route you know.
+
+**Live site:** https://rickrismariano-dot.github.io/Jeepney-manila/
+
+## What it does
+
+- **Routes tab:** browse and search routes by name, street or landmark. Select one to see it on the map with its fare, operator and source.
+- **Trip tab:** enter or pick a start (A) and a destination (B). It lists routes that pass within walking distance of both and run from A to B. A route that only runs from B to A is not listed. It does not do transfers yet.
+- **Add route tab:** drop points on the map, snap them to the roads, and copy the result so it can be added to the site.
+
+Every route is its own direction, so a two-way route appears twice.
+
+## Route data and how far to trust it
+
+Route data lives in the `ROUTES` list at the top of the script in [`index.html`](index.html).
+
+The current routes (3144 L. Guinto–Santa Ana, 3128 Guadalupe–L. Guinto via Pedro Gil, and 371 CCP Complex–Vito Cruz/Taft) come from [OpenStreetMap](https://www.openstreetmap.org) relations. Each entry records its OSM relation id.
+
+All routes are marked **Unverified**. That means nobody has ridden and checked them for this site yet. Routes can change, and OSM can be out of date. Set `verified: true` only after someone has ridden the route and confirmed it.
+
+## Report a wrong route
+
+Select a route and use **Report a wrong route**. It opens a GitHub issue with the route's name, id and source already filled in. Nothing is sent until you press Submit on GitHub. You can also [open an issue](https://github.com/rickrismariano-dot/Jeepney-manila/issues) directly.
+
+## Add a route
+
+1. Open the **Add route** tab, drop points along the route from start to end, and snap them to the roads.
+2. Copy the generated data and send it in as an issue, or add it to `ROUTES` yourself in a pull request.
+3. A route is a JavaScript object with `id`, `name`, `from`, `to`, `fare`, `color`, `verified`, optional `via`, and either `path` (exact `[lat, lng]` points) or `waypoints` (a few points that the app snaps to roads). Leave `verified` as `false`.
+
+## Run it locally
+
+There is no build step. Open `index.html` in a browser. For a local server:
+
+```
+python -m http.server 8000
+```
+
+Then visit http://localhost:8000. The page loads Leaflet, map tiles and the services below from the internet, so it needs a connection.
+
+## Built with
+
+- [Leaflet](https://leafletjs.com) for the map
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles and route data, © OpenStreetMap contributors
+- [Nominatim](https://nominatim.org) for place search
+- [OSRM](https://project-osrm.org) demo server for snapping drawn routes to roads
+
+Nominatim and the OSRM demo server are free public services with usage limits. They are fine for a small site but not for heavy traffic.
+
+## Contributing
+
+Corrections are the most useful thing you can add. Report a wrong route, or open a pull request that changes `ROUTES`.

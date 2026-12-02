@@ -157,7 +157,7 @@
       <textarea id="bOut" readonly></textarea>
     </section>
 
-    <footer>Map data &copy; OpenStreetMap contributors. Search by Nominatim. Road snapping by OSRM demo server.</footer>
+    <footer>Map data &copy; OpenStreetMap contributors. Search by Nominatim. Road snapping by OSRM demo server. <a href="https://github.com/rickrismariano-dot/Jeepney-manila/issues" target="_blank" rel="noopener noreferrer">Report a problem</a>.</footer>
   </aside>
   <div id="map"></div>
 </div>
@@ -346,6 +346,25 @@ function renderList() {
     '<li class="note">No routes match yet. If you know one, add it in the Add route tab.</li>';
 }
 
+/* "Report a wrong route" opens a prefilled GitHub issue. Nothing is sent until the
+   person presses Submit on GitHub, and only the route's own details are prefilled. */
+const REPO = 'rickrismariano-dot/Jeepney-manila';
+function reportUrl(r) {
+  const title = 'Wrong route: ' + r.name;
+  const body = [
+    '**Route:** ' + r.name,
+    '**Route id:** `' + r.id + '`',
+    r.source ? '**Source:** ' + r.source : '',
+    '',
+    '**What is wrong?** (wrong street, wrong direction, route no longer runs, wrong fare...)',
+    '',
+    '',
+    '**What is right?** (how it really runs, and when you last rode it, if you know)',
+    ''
+  ].join('\n');
+  return 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+}
+
 function selectRoute(id) {
   selectedId = id;
   const r = ROUTES.find(x => x.id === id);
@@ -362,7 +381,8 @@ function selectRoute(id) {
     ((r.via || []).length ? '<br>Passes: ' + r.via.map(esc).join(', ') : '') +
     (r.operator ? '<br>Operator: ' + esc(r.operator) : '') +
     (r.source ? '<br>Source: ' + esc(r.source) : '') +
-    (r.verified ? '' : '<br><b>Unverified.</b> Please check before relying on it.') + '</div>';
+    (r.verified ? '' : '<br><b>Unverified.</b> Please check before relying on it.') +
+    '<br><a href="' + esc(reportUrl(r)) + '" target="_blank" rel="noopener noreferrer">Report a wrong route</a> (opens a GitHub issue)</div>';
   renderList();
   renderTrip();
 }
