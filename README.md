@@ -40,10 +40,21 @@ python -m http.server 8000
 
 Then visit http://localhost:8000. The page loads Leaflet, map tiles and the services below from the internet, so it needs a connection.
 
+## Optional: ArcGIS basemap
+
+By default the map uses OpenStreetMap tiles. To use Esri's ArcGIS vector basemap instead, set `ARCGIS_API_KEY` near the top of the map setup in [`index.html`](index.html) (the style is `ARCGIS_BASEMAP`, `arcgis/streets` by default). With the key empty, or if the Esri scripts fail to load, the site falls back to OpenStreetMap.
+
+An API key sits in the page where anyone can read it, so restrict it in your ArcGIS account:
+- allow only the basemap service
+- set the allowed referrer to your site's address, for example `https://rickrismariano-dot.github.io`
+
+Never commit an OAuth client secret or a key that is not restricted. If the map goes blank after you set a key, open the browser console. A message about an invalid or expired key, or a missing basemaps privilege, means the key needs fixing in your ArcGIS account.
+
 ## Built with
 
 - [Leaflet](https://leafletjs.com) for the map
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles and route data, © OpenStreetMap contributors
+- Optional: [ArcGIS](https://developers.arcgis.com) vector basemap via [esri-leaflet-vector](https://github.com/Esri/esri-leaflet-vector), shown when an API key is set (see below)
 - [Nominatim](https://nominatim.org) for place search
 - [OSRM](https://project-osrm.org) demo server for snapping drawn routes to roads
 
