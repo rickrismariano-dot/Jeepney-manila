@@ -56,6 +56,8 @@
   .pin { background: var(--accent); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
   .pin.b { background: #1d4ed8; }
   .pin.t { background: #15803d; }
+  .basemap-picker { background: #fff; border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,.35); padding: 4px; }
+  .basemap-picker select { width: auto; padding: 6px 8px; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; }
   .pin.w { background: #444; width: 12px; height: 12px; font-size: 0; }
   footer { padding: 8px 16px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
   @media (max-width: 760px) {
@@ -213,24 +215,6 @@ const ROUTES = [
     source: "OpenStreetMap relation 20603815",
     operator: "Guadalupe-Pedro Gil Transport Service Cooperative",
     path: [[14.57617, 120.98926], [14.57644, 120.9891], [14.5767, 120.98974], [14.57701, 120.99048], [14.57712, 120.99072], [14.57732, 120.99115], [14.57755, 120.9917], [14.57772, 120.9921], [14.57802, 120.9928], [14.57813, 120.9931], [14.57824, 120.99338], [14.57834, 120.99367], [14.5786, 120.99454], [14.57868, 120.99489], [14.57873, 120.99515], [14.5788, 120.99593], [14.57885, 120.99661], [14.57882, 120.99724], [14.57874, 120.99828], [14.5787, 120.99875], [14.57868, 120.99903], [14.5787, 120.99958], [14.57871, 121.00016], [14.57873, 121.00062], [14.57874, 121.00088], [14.57875, 121.00113], [14.57877, 121.00145], [14.57884, 121.00184], [14.57893, 121.00221], [14.579, 121.00256], [14.57914, 121.00315], [14.57923, 121.00352], [14.57932, 121.00389], [14.57939, 121.00419], [14.57951, 121.00472], [14.57959, 121.00507], [14.5797, 121.00555], [14.57977, 121.00583], [14.57983, 121.0061], [14.57994, 121.00658], [14.58007, 121.00711], [14.58014, 121.00743], [14.57992, 121.00754], [14.57976, 121.00774], [14.57957, 121.00798], [14.57943, 121.00816], [14.57895, 121.00874], [14.57877, 121.00897], [14.5784, 121.00943], [14.57825, 121.00961], [14.57784, 121.01011], [14.57725, 121.01086], [14.57706, 121.01106], [14.57667, 121.01133], [14.57641, 121.01151], [14.57618, 121.01163], [14.57575, 121.01174], [14.5755, 121.01182], [14.57525, 121.01198], [14.57502, 121.01216], [14.57464, 121.01248], [14.5743, 121.01275], [14.57407, 121.01293], [14.57386, 121.01305], [14.57356, 121.0132], [14.5733, 121.01332], [14.57301, 121.01347], [14.57275, 121.01363], [14.57255, 121.01386], [14.57215, 121.01373], [14.57194, 121.01362], [14.57118, 121.01437], [14.57067, 121.01492], [14.57048, 121.01513], [14.57009, 121.01557], [14.56994, 121.01576], [14.56975, 121.01601], [14.56957, 121.01628], [14.56929, 121.01674], [14.56907, 121.01716], [14.56888, 121.01756], [14.56875, 121.01791], [14.56857, 121.01837], [14.56819, 121.0194], [14.56781, 121.02043], [14.56761, 121.02097], [14.56716, 121.0222], [14.56667, 121.02353], [14.56724, 121.02378], [14.56772, 121.02395], [14.56819, 121.02413], [14.56867, 121.02428], [14.56914, 121.02443], [14.56954, 121.02456], [14.57004, 121.02476], [14.57101, 121.0255], [14.57223, 121.02652], [14.57184, 121.02697], [14.57164, 121.02722], [14.57149, 121.0274], [14.57119, 121.02781], [14.57086, 121.02824], [14.57048, 121.02872], [14.57031, 121.02894], [14.57, 121.02931], [14.56968, 121.02965], [14.56884, 121.03053], [14.56859, 121.03078], [14.56828, 121.03065], [14.56793, 121.03065], [14.5677, 121.03073], [14.56757, 121.03111], [14.56744, 121.03146], [14.56739, 121.03176], [14.56748, 121.03228], [14.56755, 121.03256], [14.56756, 121.03284], [14.56721, 121.03331], [14.56699, 121.03358], [14.56688, 121.03388], [14.56692, 121.03433], [14.56692, 121.03459], [14.56683, 121.03509], [14.56677, 121.03571], [14.56673, 121.0362], [14.56672, 121.0365], [14.56674, 121.0369], [14.56689, 121.03737], [14.567, 121.03773], [14.56716, 121.03823], [14.56725, 121.03855], [14.56731, 121.03883], [14.56739, 121.0391], [14.56746, 121.03936], [14.56751, 121.03973], [14.56752, 121.03998], [14.56749, 121.04029], [14.56746, 121.04058], [14.56747, 121.04088], [14.56743, 121.04129], [14.56742, 121.04155], [14.56741, 121.0419], [14.56744, 121.04214], [14.56756, 121.04251], [14.56766, 121.04275], [14.5678, 121.04313], [14.56799, 121.04367], [14.56809, 121.04397], [14.56817, 121.04438], [14.56818, 121.0447], [14.56816, 121.04496], [14.56813, 121.04534], [14.56794, 121.0461], [14.56787, 121.04635], [14.56781, 121.04658], [14.56778, 121.04684], [14.56729, 121.04688], [14.56702, 121.04693], [14.56664, 121.04706], [14.56636, 121.04721], [14.56605, 121.04735], [14.5658, 121.04739], [14.56547, 121.04743], [14.5654, 121.04685], [14.56533, 121.04632], [14.56607, 121.04614], [14.56614, 121.04655], [14.56618, 121.04679], [14.56636, 121.04659], [14.56639, 121.04643]]
-  },
-  {
-    id: "osm-14885765",
-    name: "371: CCP Complex to Vito Cruz/Taft",
-    from: "CCP Complex", to: "Vito Cruz/Taft",
-    fare: "13 PHP/4 km + 1.80 PHP/km", color: "#7c3aed", verified: false,
-    source: "OpenStreetMap relation 14885765",
-    operator: "Senate Employees Transport Service Cooperative",
-    path: [[14.55656, 120.98398], [14.5575, 120.98346], [14.55768, 120.98382], [14.5579, 120.98424], [14.55802, 120.98444], [14.55817, 120.98465], [14.55841, 120.98489], [14.55858, 120.98507], [14.55876, 120.98536], [14.55901, 120.98579], [14.55924, 120.9862], [14.55935, 120.98649], [14.55946, 120.98692], [14.55953, 120.98718], [14.55967, 120.9874], [14.55995, 120.98848], [14.56005, 120.98889], [14.56013, 120.98921], [14.56019, 120.98944], [14.5604, 120.99027], [14.56053, 120.99077], [14.56071, 120.99152], [14.56089, 120.99222], [14.56093, 120.99249], [14.56109, 120.99315], [14.56113, 120.99348], [14.56119, 120.99379], [14.56135, 120.99415], [14.56176, 120.99435], [14.56245, 120.99481], [14.56257, 120.99502], [14.56273, 120.99519], [14.56366, 120.99478], [14.56435, 120.99445], [14.5644, 120.99443]]
-  },
-  {
-    id: "osm-14885764",
-    name: "371: Vito Cruz/Taft to CCP Complex",
-    from: "Vito Cruz/Taft", to: "CCP Complex",
-    fare: "13 PHP/4 km + 1.80 PHP/km", color: "#7c3aed", verified: false,
-    source: "OpenStreetMap relation 14885764",
-    operator: "Senate Employees Transport Service Cooperative",
-    path: [[14.5632, 120.99484], [14.56268, 120.99508], [14.56245, 120.99481], [14.56176, 120.99435], [14.56153, 120.9941], [14.56133, 120.99384], [14.56123, 120.99348], [14.56109, 120.99286], [14.561, 120.99247], [14.56089, 120.99222], [14.56071, 120.99152], [14.56053, 120.99077], [14.56043, 120.99039], [14.56021, 120.98952], [14.56013, 120.98921], [14.56005, 120.98889], [14.55995, 120.98848], [14.5597, 120.98755], [14.55965, 120.98722], [14.55949, 120.98705], [14.55879, 120.98734], [14.55845, 120.98748], [14.55816, 120.98695], [14.55804, 120.98673], [14.55784, 120.98636], [14.55751, 120.98575], [14.55736, 120.98549]]
   }
 ];
 
@@ -243,19 +227,59 @@ const map = L.map('map').setView([14.580, 120.995], 14);
    this site's address (https://rickrismariano-dot.github.io) and to the basemap service only. */
 const ARCGIS_API_KEY = 'AAPTaFofFAf8T2HgiNadoug-6TA..MRzUQ3gp1-_MMRfFA5W8l9d3y4BjBjWvipmKd9nxDzoESzrL_nNXxaNRwW_5te-kSrYU7SG13-Y3EDNO4SLC77Nz9U31Fsr7-JG7_1JcCsH2HEcxckYgXu9gTvfv_Xt133vp6Vs82AiqrozapznQGsubsl62QUaDofrcsmei5ffI2cNC37q93wnrP7fqg1lpbr0--Kj1kEbdtj1cx1h_XGxt_ARPmw9ny6-6XdsuXVfn-D9EEsFPdnOgKhiE7qo.AT1_kyj2fsVg';              // paste your restricted ArcGIS API key between the quotes
 const ARCGIS_BASEMAP = 'arcgis/streets'; // other styles: 'arcgis/navigation', 'arcgis/community', 'arcgis/light-gray'
-function addBasemap() {
-  if (ARCGIS_API_KEY && window.L && L.esri && L.esri.Vector) {
-    try {
-      L.esri.Vector.vectorBasemapLayer(ARCGIS_BASEMAP, { apikey: ARCGIS_API_KEY }).addTo(map);
-      return;
-    } catch (e) { console.warn('ArcGIS basemap failed, using OpenStreetMap:', e); }
+/* Basemap styles offered in the picker (only when an ArcGIS key is set). */
+const BASEMAPS = [
+  ['arcgis/streets', 'Streets'],
+  ['arcgis/navigation', 'Navigation'],
+  ['arcgis/light-gray', 'Light gray'],
+  ['arcgis/dark-gray', 'Dark gray'],
+  ['arcgis/community', 'Community'],
+  ['arcgis/imagery', 'Satellite (no labels)'],
+  ['osm', 'OpenStreetMap']
+];
+const esriReady = !!(ARCGIS_API_KEY && window.L && L.esri && L.esri.Vector);
+let baseLayer = null;
+
+function setBasemap(id) {
+  if (baseLayer) map.removeLayer(baseLayer);
+  baseLayer = null;
+  if (id !== 'osm' && esriReady) {
+    try { baseLayer = L.esri.Vector.vectorBasemapLayer(id, { apikey: ARCGIS_API_KEY }); }
+    catch (e) { console.warn('ArcGIS basemap failed, using OpenStreetMap:', e); }
   }
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  if (!baseLayer) {
+    baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    });
+  }
+  baseLayer.addTo(map);
 }
-addBasemap();
+
+function addBasemapPicker(current) {
+  const ctl = L.control({ position: 'topright' });
+  ctl.onAdd = () => {
+    const box = L.DomUtil.create('div', 'basemap-picker');
+    const sel = L.DomUtil.create('select', '', box);
+    sel.setAttribute('aria-label', 'Map style');
+    sel.innerHTML = BASEMAPS.map(b => '<option value="' + b[0] + '"' + (b[0] === current ? ' selected' : '') + '>' + b[1] + '</option>').join('');
+    L.DomEvent.disableClickPropagation(box);
+    sel.addEventListener('change', () => {
+      setBasemap(sel.value);
+      try { localStorage.setItem('basemap', sel.value); } catch (e) {}
+    });
+    return box;
+  };
+  ctl.addTo(map);
+}
+
+(function startBasemap() {
+  let id = ARCGIS_BASEMAP;
+  try { const saved = localStorage.getItem('basemap'); if (BASEMAPS.some(b => b[0] === saved)) id = saved; } catch (e) {}
+  if (!esriReady) id = 'osm';
+  setBasemap(id);
+  if (esriReady) addBasemapPicker(id);   // no key, no picker: OpenStreetMap is the only choice
+})();
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
