@@ -8,7 +8,7 @@ A free, public, browser-based map of jeepney routes in Manila. Look up a route, 
 
 - **Routes tab:** browse and search routes by name, street or landmark. Select one to see it on the map with its fare, operator and source.
 - **Trip tab:** enter or pick a start (A) and a destination (B). It lists routes that pass within walking distance of both and run from A to B. A route that only runs from B to A is not listed. If no single route works, it looks for trips with one transfer: ride one route, change within about 150 m of walking, and ride a second route, with each leg running in its route's direction. The change point is marked **T** on the map. It does not do two or more transfers.
-- **Add route tab:** drop points on the map, snap them to the roads, and copy the result so it can be added to the site.
+- **Add route tab:** drop points on the map, snap them to the roads, and submit the route as a GitHub issue so it can be added to the site.
 
 Every route is its own direction, so a two-way route appears twice.
 
@@ -27,7 +27,7 @@ Select a route and use **Report a wrong route**. It opens a GitHub issue with th
 ## Add a route
 
 1. Open the **Add route** tab, drop points along the route from start to end, and snap them to the roads.
-2. Copy the generated data and send it in as an issue, or add it to `ROUTES` yourself in a pull request.
+2. Press **Submit as GitHub issue**. It opens a new issue with your route's details and its waypoints filled in, and nothing is sent until you press Submit on GitHub (you need a free GitHub account). If the route has too many points for a link, the data is copied instead and you paste it into the issue. You can also use **Copy data** and add the route to `ROUTES` yourself in a pull request.
 3. A route is a JavaScript object with `id`, `name`, `from`, `to`, `fare`, `color`, `verified`, optional `via`, and either `path` (exact `[lat, lng]` points) or `waypoints` (a few points that the app snaps to roads). Leave `verified` as `false`.
 
 ## Run it locally

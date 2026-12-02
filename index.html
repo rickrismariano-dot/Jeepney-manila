@@ -133,7 +133,8 @@
     <section id="tab-add">
       <div class="note">
         Click the map to drop stops along the route, in order, from start to end.
-        Then snap it to the roads and copy the result. You can send the copied data to the site owner.
+        Then snap it to the roads to check the line follows the real route. When it looks right, press
+        <b>Submit as GitHub issue</b> to send it in for review. You need a free GitHub account.
       </div>
       <button class="btn" id="buildToggle">Start dropping points</button>
       <label for="bName">Route name</label>
@@ -156,6 +157,7 @@
         <button class="btn primary" id="bSnap">Snap to roads</button>
         <button class="btn" id="bCopy">Copy data</button>
       </div>
+      <button class="btn" id="bSubmit" style="width:100%; margin-top:8px">Submit as GitHub issue</button>
       <div class="status" id="bStatus"></div>
       <label for="bOut">Route data</label>
       <textarea id="bOut" readonly></textarea>
@@ -654,7 +656,52 @@ $('bCopy').addEventListener('click', async () => {
   if (!$('bOut').value) { $('bStatus').textContent = 'Nothing to copy yet.'; return; }
   try { await navigator.clipboard.writeText($('bOut').value); }
   catch (e) { $('bOut').select(); document.execCommand('copy'); }
-  $('bStatus').textContent = 'Copied. Paste it into the ROUTES list in index.html, or send it to the site owner.';
+  $('bStatus').textContent = 'Copied. Paste it into the ROUTES list in index.html, or use Submit as GitHub issue.';
+});
+
+/* Submit as GitHub issue: opens a prefilled issue. Nothing is sent until the person presses
+   Submit on GitHub. The issue carries the dropped points as "waypoints" (the app snaps those to
+   roads itself), which keeps it small enough for a link. */
+const MAX_ISSUE_URL = 7000;
+function submissionObject() {
+  const o = buildObject();
+  delete o.path;
+  o.waypoints = build.points.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]);
+  return o;
+}
+function newRouteIssueUrl(o, includeData) {
+  const body = [
+    '**New route submission**',
+    '',
+    '**Name:** ' + o.name,
+    '**From / To:** ' + (o.from || '?') + ' to ' + (o.to || '?'),
+    '**Fare (PHP):** ' + (o.fare || 'not given'),
+    '**Points dropped:** ' + o.waypoints.length,
+    '',
+    '**Route data** (waypoints are snapped to roads by the site):',
+    '```json',
+    includeData ? JSON.stringify(o) : '(paste the copied route data here)',
+    '```',
+    '',
+    '**Anything else?** (when you last rode it, landmarks, if it runs both ways)',
+    ''
+  ].join('\n');
+  return 'https://github.com/' + REPO + '/issues/new?title=' + encodeURIComponent('New route: ' + o.name) + '&body=' + encodeURIComponent(body);
+}
+$('bSubmit').addEventListener('click', () => {
+  if (build.points.length < 2) { $('bStatus').textContent = 'Drop at least 2 points first.'; return; }
+  if (!$('bName').value.trim()) { $('bStatus').textContent = 'Give the route a name first.'; return; }
+  const o = submissionObject();
+  let url = newRouteIssueUrl(o, true), note = 'GitHub opened in a new tab. Press Submit there to send the route in.';
+  if (url.length > MAX_ISSUE_URL) {   // too many points for a link: copy the data and ask for a paste
+    url = newRouteIssueUrl(o, false);
+    const text = JSON.stringify(o);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    $('bOut').value = JSON.stringify(o, null, 1);
+    note = 'This route has many points, so the data was copied instead. Paste it where GitHub says, then press Submit.';
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+  $('bStatus').textContent = note;
 });
 
 /* ===================== START ===================== */
