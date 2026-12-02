@@ -16,7 +16,7 @@ Every route is its own direction, so a two-way route appears twice.
 
 Route data lives in the `ROUTES` list at the top of the script in [`index.html`](index.html).
 
-The current routes (3144 L. Guinto–Santa Ana and 3128 Guadalupe–L. Guinto via Pedro Gil) come from [OpenStreetMap](https://www.openstreetmap.org) relations. Each entry records its OSM relation id.
+The current routes (3144 L. Guinto–Santa Ana, 3128 Guadalupe–L. Guinto via Pedro Gil, 3147 Libertad–MCU via Mabini and 3151 Libertad–Monumento via Taft) come from [OpenStreetMap](https://www.openstreetmap.org) relations. Each entry records its OSM relation id.
 
 All routes are marked **Unverified**. That means nobody has ridden and checked them for this site yet. Routes can change, and OSM can be out of date. Set `verified: true` only after someone has ridden the route and confirmed it.
 
