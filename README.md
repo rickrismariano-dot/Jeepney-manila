@@ -16,7 +16,7 @@ Every route is its own direction, so a two-way route appears twice.
 
 Route data lives in the `ROUTES` list at the top of the script in [`index.html`](index.html).
 
-The current routes (3144 L. Guinto–Santa Ana, 3128 Guadalupe–L. Guinto via Pedro Gil, and 371 CCP Complex–Vito Cruz/Taft) come from [OpenStreetMap](https://www.openstreetmap.org) relations. Each entry records its OSM relation id.
+The current routes (3144 L. Guinto–Santa Ana and 3128 Guadalupe–L. Guinto via Pedro Gil) come from [OpenStreetMap](https://www.openstreetmap.org) relations. Each entry records its OSM relation id.
 
 All routes are marked **Unverified**. That means nobody has ridden and checked them for this site yet. Routes can change, and OSM can be out of date. Set `verified: true` only after someone has ridden the route and confirmed it.
 
@@ -42,7 +42,7 @@ Then visit http://localhost:8000. The page loads Leaflet, map tiles and the serv
 
 ## Optional: ArcGIS basemap
 
-By default the map uses OpenStreetMap tiles. To use Esri's ArcGIS vector basemap instead, set `ARCGIS_API_KEY` near the top of the map setup in [`index.html`](index.html) (the style is `ARCGIS_BASEMAP`, `arcgis/streets` by default). With the key empty, or if the Esri scripts fail to load, the site falls back to OpenStreetMap.
+By default the map uses OpenStreetMap tiles. To use Esri's ArcGIS vector basemap instead, set `ARCGIS_API_KEY` near the top of the map setup in [`index.html`](index.html) (the starting style is `ARCGIS_BASEMAP`, `arcgis/streets` by default). With a key set, a style picker appears at the top right of the map: Streets, Navigation, Light gray, Dark gray, Community, Satellite and OpenStreetMap. The choice is remembered in the browser. With the key empty, or if the Esri scripts fail to load, the site falls back to OpenStreetMap.
 
 An API key sits in the page where anyone can read it, so restrict it in your ArcGIS account:
 - allow only the basemap service
